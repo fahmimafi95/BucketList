@@ -1,6 +1,6 @@
 # BucketList — Design (v1)
 
-Agreed via design interview on 2026-11-29. Status: **awaiting owner confirmation**.
+Agreed via design interview on 2026-11-29. Status: **Milestones 1 & 2 shipped** — live at https://fahmimafi95.github.io/BucketList/ (verified on Windows and phone, 2026-11-29).
 
 ## 1. Purpose
 Track savings toward life goals (e.g. Buy a house, Trip to Cameron, Prepare for newborn). One savings pool flows into goals by priority; progress can be shared to WhatsApp as an image.
@@ -78,3 +78,9 @@ Team (subagents, coordinated by Claude as manager): Data & logic (waterfall engi
 - **Achieving a goal:** when every subgoal is paid and the buffer is fully saved, "Mark as achieved" asks whether the buffer was spent (recorded as a payment) or should be released back to the pool.
 - **Paid lines:** once paid, a subgoal's budget becomes its actual cost; the original budget is kept for "budget vs actual".
 - Money is stored as whole sen to avoid rounding errors.
+
+## 12. Milestone 2 as shipped
+- Sign-in: email one-time code (6 digits) only — Google dropped because OAuth redirects don't return to an installed iPhone PWA.
+- Supabase emails are sent through the owner's Gmail SMTP (custom templates show the code, no link).
+- Restoring a backup wins over the cloud: restored records get a fresh timestamp and anything not in the backup is deleted everywhere.
+- A device holding one account's data never uploads it into a different account; the app asks to erase or sign out.
