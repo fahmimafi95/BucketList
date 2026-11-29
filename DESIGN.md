@@ -72,3 +72,9 @@ Team (subagents, coordinated by Claude as manager): Data & logic (waterfall engi
 - Tracking against remaining annual leave.
 - Manual earmarks outside the waterfall.
 - Sharing with a spouse or other users.
+
+## 11. Manager's refinements during build (2026-11-29)
+- **"To recover" is a display figure, not a reserved amount.** A payment beyond what was saved for its line already lowers the real pool balance, so the waterfall automatically takes that money from the lowest-priority funded lines — and the next deposits automatically refill exactly those lines first. Reserving balance on top would count the same money twice. The red "To recover: RM X" shows how far behind you are, and goes down as new deposits come in.
+- **Achieving a goal:** when every subgoal is paid and the buffer is fully saved, "Mark as achieved" asks whether the buffer was spent (recorded as a payment) or should be released back to the pool.
+- **Paid lines:** once paid, a subgoal's budget becomes its actual cost; the original budget is kept for "budget vs actual".
+- Money is stored as whole sen to avoid rounding errors.

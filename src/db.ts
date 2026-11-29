@@ -16,7 +16,13 @@ db.version(1).stores({
   settings: 'id',
 });
 
-export const now = () => new Date().toISOString();
+// Strictly increasing timestamps, so entries created in the same millisecond still replay in creation order.
+let lastNow = 0;
+export const now = () => {
+  const t = Math.max(Date.now(), lastNow + 1);
+  lastNow = t;
+  return new Date(t).toISOString();
+};
 export const today = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

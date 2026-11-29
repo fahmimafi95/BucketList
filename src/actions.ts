@@ -180,6 +180,7 @@ export async function paySubgoal(subgoalId: string, opts: PayOptions) {
     const sub = await db.subgoals.get(subgoalId);
     const goal = sub && (await db.goals.get(sub.goalId));
     if (!sub || !goal) throw new Error('Subgoal not found');
+    if (sub.paid) throw new Error('This item is already paid');
     const t = now();
     const actual = opts.actualCost;
     const diff = actual - sub.budget;
@@ -192,10 +193,11 @@ export async function paySubgoal(subgoalId: string, opts: PayOptions) {
       const choice = opts.under ?? { kind: 'release' };
       if (choice.kind === 'subgoal') {
         const target = await db.subgoals.get(choice.subgoalId);
-        if (target) {
-          await db.subgoals.update(target.id, { budget: target.budget + leftover, updatedAt: t });
-          transferTo = { kind: 'subgoal', subgoalId: target.id, amount: leftover };
+        if (!target || target.deleted || target.goalId !== goal.id || target.id === sub.id || target.paid) {
+          throw new Error('Leftover can only go to another unpaid item in the same goal');
         }
+        await db.subgoals.update(target.id, { budget: target.budget + leftover, updatedAt: t });
+        transferTo = { kind: 'subgoal', subgoalId: target.id, amount: leftover };
       } else if (choice.kind === 'buffer') {
         await db.goals.update(goal.id, { buffer: goal.buffer + leftover, updatedAt: t });
         transferTo = { kind: 'buffer', amount: leftover };
@@ -270,6 +272,8 @@ export async function deleteEntry(id: string) {
   const e = await db.entries.get(id);
   if (!e) return;
   if (e.type === 'payment' && e.subgoalId) return unpaySubgoal(e.subgoalId);
+  // Deleting an achieve-time buffer payment means the goal wasn't really finished: move it back to active.
+  if (e.type === 'payment' && e.isBufferPayment && e.goalId) return restoreGoal(e.goalId);
   await db.entries.update(id, { deleted: true, updatedAt: now() });
 }
 
