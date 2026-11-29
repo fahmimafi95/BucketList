@@ -175,7 +175,7 @@ function SignInForm() {
   }
 
   async function verify() {
-    if (!/^\d{6}$/.test(code)) {
+    if (!/^\d{6,8}$/.test(code)) {
       setError(t('syncErrCodeFormat'));
       return;
     }
@@ -242,8 +242,8 @@ function SignInForm() {
           type="text"
           inputMode="numeric"
           autoComplete="one-time-code"
-          pattern="\d{6}"
-          maxLength={6}
+          pattern="\d{6,8}"
+          maxLength={8}
           value={code}
           onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
           placeholder="123456"
@@ -252,7 +252,7 @@ function SignInForm() {
         />
       </Field>
       <div className="btn-row">
-        <button type="submit" className="btn btn-primary" disabled={busy || code.length !== 6}>
+        <button type="submit" className="btn btn-primary" disabled={busy || code.length < 6}>
           {busy ? t('signingIn') : t('signIn')}
         </button>
       </div>
