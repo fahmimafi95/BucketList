@@ -1483,3 +1483,139 @@ img {
   padding: 10px;
   border-radius: 10px;
 }
+
+/* ---------- Sync & account ---------- */
+
+.main {
+  position: relative;
+}
+.nav-footer {
+  display: none;
+}
+.sync-indicator {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--success);
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+.sync-indicator:hover {
+  background: var(--surface-2);
+}
+.sync-indicator.sync-syncing {
+  color: var(--accent-text);
+}
+.sync-indicator.sync-offline {
+  color: var(--muted);
+}
+.sync-indicator.sync-error {
+  color: var(--danger);
+  border-color: var(--danger-border);
+}
+.sync-corner {
+  position: absolute;
+  z-index: 5;
+  top: calc(env(safe-area-inset-top) + 16px);
+  right: max(var(--gutter), env(safe-area-inset-right));
+}
+.sync-spin {
+  display: inline-grid;
+  animation: spin 1.2s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sync-spin {
+    animation: none;
+  }
+}
+@media (min-width: 768px) {
+  .sync-corner {
+    display: none;
+  }
+  .nav-footer {
+    display: flex;
+    margin-top: auto;
+    padding: 12px 10px 0;
+  }
+}
+
+.account-email strong {
+  overflow-wrap: anywhere;
+}
+.sync-status-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  font-size: 0.92rem;
+}
+.sync-status-line svg {
+  flex: none;
+  margin-top: 1px;
+}
+.sync-status-line.sync-synced {
+  color: var(--success-text);
+  background: var(--success-soft);
+}
+.sync-status-line.sync-error {
+  color: var(--danger-soft-text);
+  background: var(--danger-soft);
+}
+.sync-error-msg {
+  display: block;
+  font-size: 0.85rem;
+  opacity: 0.9;
+  overflow-wrap: anywhere;
+}
+.input.code-input {
+  max-width: 220px;
+  font-size: 1.4rem;
+  letter-spacing: 0.4em;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.checkbox {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.checkbox input {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  flex: none;
+  accent-color: var(--danger);
+}
+.checkbox span {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.checkbox small {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+@media (max-width: 767.98px) {
+  .main:has(> .sync-corner) .screen-head {
+    padding-right: 48px;
+  }
+}
+
+.sync-indicator.sync-mismatch {
+  color: var(--warn-text);
+  border-color: var(--warn-border);
+}
+.sync-status-line.sync-mismatch {
+  color: var(--warn-text);
+  background: var(--warn-soft);
+}

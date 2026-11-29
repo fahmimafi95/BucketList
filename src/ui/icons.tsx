@@ -124,3 +124,27 @@ export const IconUndo = (p: P) => (
     <path d="M4 9h11a5 5 0 0 1 0 10h-3" />
   </Svg>
 );
+export const IconCloudCheck = (p: P) => (
+  <Svg {...p}>
+    <path d="M17.5 19H7a5 5 0 1 1 1-9.9A6 6 0 0 1 19.4 11 4 4 0 0 1 17.5 19Z" />
+    <path d="m9 14 2 2 4-4" />
+  </Svg>
+);
+export const IconCloudOff = (p: P) => (
+  <Svg {...p}>
+    <path d="m2 2 20 20" />
+    <path d="M5.8 8.8A5 5 0 0 0 7 19h10.5c.4 0 .8-.1 1.1-.2M21.3 15.9A4 4 0 0 0 19.4 11a6 6 0 0 0-8.8-4.6" />
+  </Svg>
+);
+export const IconAlert = (p: P) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7v6M12 16.5v.5" />
+  </Svg>
+);
+export const IconSync = (p: P) => (
+  <Svg {...p}>
+    <path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8" />
+    <path d="M21 3v5h-5M3 21v-5h5" />
+  </Svg>
+);

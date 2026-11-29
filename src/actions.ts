@@ -1,4 +1,5 @@
 // All writes to the database go through these functions. The UI never writes to `db` directly.
+import type { Table } from 'dexie';
 import { db, now, today, uuid } from './db';
 import { computeSummary } from './engine/waterfall';
 import { movePriority, moveOrder, nextPriority, normalizePriorities } from './engine/priority';
@@ -305,17 +306,30 @@ export async function exportBackup(): Promise<Backup> {
   return { app: 'bucketlist', version: 1, exportedAt: now(), goals, subgoals, entries, settings };
 }
 
-/** Replaces ALL local data with the backup. Throws if the file is not a BucketList backup. */
+/**
+ * Replaces ALL data with the backup. Every restored record gets a fresh `updatedAt`, and every current
+ * record missing from the backup becomes a deleted tombstone, so after sync the cloud and other devices
+ * match the backup exactly ("restore wins"). Throws if the file is not a BucketList backup.
+ */
 export async function importBackup(data: unknown) {
   const b = data as Backup;
   if (!b || b.app !== 'bucketlist' || !Array.isArray(b.goals) || !Array.isArray(b.subgoals) || !Array.isArray(b.entries)) {
     throw new Error('Not a BucketList backup file');
   }
   await db.transaction('rw', db.goals, db.subgoals, db.entries, db.settings, async () => {
-    await Promise.all([db.goals.clear(), db.subgoals.clear(), db.entries.clear()]);
-    await db.goals.bulkAdd(b.goals);
-    await db.subgoals.bulkAdd(b.subgoals);
-    await db.entries.bulkAdd(b.entries);
-    if (b.settings) await db.settings.put(b.settings);
+    type Rec = { id: string; updatedAt: string; deleted?: boolean };
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const restore = async (table: Table<any, string>, incoming: Rec[]) => {
+      const keep = new Set(incoming.map((x) => x.id));
+      const tombstones = ((await table.toArray()) as Rec[])
+        .filter((x) => !keep.has(x.id))
+        .map((x) => ({ ...x, deleted: true, updatedAt: now() }));
+      await table.clear();
+      await table.bulkAdd([...incoming.map((x) => ({ ...x, updatedAt: now() })), ...tombstones]);
+    };
+    await restore(db.goals, b.goals);
+    await restore(db.subgoals, b.subgoals);
+    await restore(db.entries, b.entries);
+    if (b.settings) await db.settings.put({ ...b.settings, updatedAt: now() });
   });
 }

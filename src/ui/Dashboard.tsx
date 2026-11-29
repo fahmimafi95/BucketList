@@ -10,6 +10,7 @@ import { pct } from './format';
 import { IconMinus, IconPlus, IconScale, IconShare } from './icons';
 import { useNav } from './nav';
 import { ShareSheet } from './ShareSheet';
+import { SignInToSyncLink } from './sync';
 
 export function QuickActions({ onEntry, onShare }: { onEntry: (t: NewEntryType) => void; onShare?: () => void }) {
   const { t } = useI18n();
@@ -95,6 +96,7 @@ function Welcome() {
       <button type="button" className="btn btn-link" onClick={() => go({ name: 'settings' })}>
         {t('welcomeImport')}
       </button>
+      <SignInToSyncLink />
     </div>
   );
 }
@@ -179,6 +181,7 @@ export function Dashboard() {
             <button type="button" className="btn btn-primary" onClick={() => go({ name: 'addGoal' })}>
               {t('addGoal')}
             </button>
+            <SignInToSyncLink />
           </div>
         ) : (
           <ol className="goal-list">

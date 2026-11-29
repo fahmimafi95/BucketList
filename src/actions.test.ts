@@ -321,9 +321,18 @@ describe('backup', () => {
 
     expect(await summary()).toEqual(before);
     const again = await A.exportBackup();
-    expect(again.goals).toEqual(backup.goals);
-    expect(again.subgoals).toEqual(backup.subgoals);
-    expect(again.entries).toEqual(backup.entries);
+    // Restore wins over the cloud: every restored record gets a fresh updatedAt…
+    const strip = <T extends { updatedAt: string }>(xs: T[]) => xs.map(({ updatedAt: _u, ...rest }) => rest);
+    const live = <T extends { deleted?: boolean }>(xs: T[]) => xs.filter((x) => !x.deleted || backup.goals.concat(backup.subgoals, backup.entries).some((b: { id: string }) => b.id === (x as unknown as { id: string }).id));
+    expect(strip(live(again.goals))).toEqual(strip(backup.goals));
+    expect(strip(again.subgoals)).toEqual(strip(backup.subgoals));
+    expect(strip(again.entries)).toEqual(strip(backup.entries));
+    for (const r of [...again.goals, ...again.subgoals, ...again.entries]) {
+      expect(r.updatedAt > backup.exportedAt).toBe(true);
+    }
+    // …and the 'junk' goal that was on the device but not in the backup becomes a tombstone.
+    const junk = again.goals.find((g) => g.name === 'junk');
+    expect(junk?.deleted).toBe(true);
     expect(again.settings).toMatchObject({ language: 'ms', theme: 'dark' });
   });
 

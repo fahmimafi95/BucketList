@@ -23,6 +23,11 @@ export const now = () => {
   lastNow = t;
   return new Date(t).toISOString();
 };
+/** Called by sync with timestamps seen from other devices, so later local edits always win over them. */
+export const observeTimestamp = (iso: string) => {
+  const t = Date.parse(iso);
+  if (Number.isFinite(t) && t > lastNow) lastNow = t;
+};
 export const today = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

@@ -5,6 +5,33 @@ import type { Language, Theme } from '../types';
 import { Segmented, useConfirm, useRun, useToast } from './common';
 import { downloadBackup } from './backup';
 import { useData } from './data';
+import { useInstall } from './install';
+import { resetSyncCursors } from '../sync';
+import { AccountSection } from './sync';
+
+function InstallSection() {
+  const t = useT();
+  const run = useRun();
+  const { mode, install } = useInstall();
+  if (mode === 'installed' || mode === 'none') return null;
+  return (
+    <section className="card settings-group" aria-labelledby="install-h">
+      <h2 id="install-h">{t('installTitle')}</h2>
+      {mode === 'prompt' ? (
+        <>
+          <p className="muted small">{t('installExplain')}</p>
+          <div className="btn-row">
+            <button type="button" className="btn btn-primary" onClick={() => void run(install)}>
+              {t('installApp')}
+            </button>
+          </div>
+        </>
+      ) : (
+        <p className="muted small">{t('installIOS')}</p>
+      )}
+    </section>
+  );
+}
 
 export function Settings() {
   const { settings } = useData();
@@ -32,7 +59,16 @@ export function Settings() {
     });
     if (!ok) return;
     setBusy(true);
-    await run(() => importBackup(parsed), t('importDone'));
+    const imported = await run(() => importBackup(parsed), t('importDone'));
+    if (imported) {
+      // Table.clear() fires no sync hooks, so mark everything as fresh local changes to push.
+      // Safe when signed out/unconfigured: it only resets cursors and syncs if signed in.
+      try {
+        await resetSyncCursors();
+      } catch (e) {
+        console.error('resetSyncCursors failed', e);
+      }
+    }
     setBusy(false);
   }
 
@@ -41,6 +77,8 @@ export function Settings() {
       <header className="screen-head">
         <h1>{t('settingsTitle')}</h1>
       </header>
+
+      <AccountSection />
 
       <section className="card settings-group">
         <div className="setting">
@@ -97,6 +135,8 @@ export function Settings() {
           />
         </div>
       </section>
+
+      <InstallSection />
 
       <section className="card settings-group">
         <h2>{t('aboutTitle')}</h2>

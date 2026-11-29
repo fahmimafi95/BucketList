@@ -22,7 +22,8 @@ export const cssVars = (vars: Record<string, string>) => vars as CSSProperties;
 
 interface ModalProps {
   title: ReactNode;
-  onClose: () => void;
+  /** Omit to make the dialog blocking (no close button; Escape and backdrop do nothing). */
+  onClose?: () => void;
   children: ReactNode;
   footer?: ReactNode;
   /** When set, body + footer are wrapped in a <form> so Enter submits. */
@@ -64,22 +65,24 @@ export function Modal({ title, onClose, children, footer, onSubmit }: ModalProps
       aria-labelledby={titleId}
       onCancel={(e) => {
         e.preventDefault();
-        onClose();
+        onClose?.();
       }}
       onMouseDown={(e) => {
         downOnBackdrop.current = e.target === e.currentTarget;
       }}
       onClick={(e) => {
-        if (downOnBackdrop.current && e.target === e.currentTarget) onClose();
+        if (downOnBackdrop.current && e.target === e.currentTarget) onClose?.();
         downOnBackdrop.current = false;
       }}
     >
       <div className="modal-card">
         <header className="modal-head">
           <h2 id={titleId}>{title}</h2>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label={t('close')}>
-            <IconClose />
-          </button>
+          {onClose && (
+            <button type="button" className="icon-btn" onClick={onClose} aria-label={t('close')}>
+              <IconClose />
+            </button>
+          )}
         </header>
         {onSubmit ? (
           <form

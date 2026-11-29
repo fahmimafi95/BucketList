@@ -9,6 +9,7 @@ import { History } from './History';
 import { IconHistory, IconHome, IconSettings, IconTrophy } from './icons';
 import { NavContext, useRouter, type Route } from './nav';
 import { Settings } from './Settings';
+import { AccountMismatchDialog, SyncIndicator } from './sync';
 
 type Tab = 'home' | 'history' | 'achieved' | 'settings';
 
@@ -68,13 +69,19 @@ export function Shell() {
               </button>
             );
           })}
+          <div className="nav-footer">
+            <SyncIndicator />
+          </div>
         </nav>
         <main className="main">
+          {/* Phones: top-right corner on tab screens (goal/add-goal headers have their own buttons there). */}
+          {route.name !== 'goal' && route.name !== 'addGoal' && <SyncIndicator className="sync-corner" />}
           <ErrorBoundary key={routeKey} variant="screen">
             <Screen route={route} />
           </ErrorBoundary>
         </main>
       </div>
+      <AccountMismatchDialog />
     </NavContext.Provider>
   );
 }
