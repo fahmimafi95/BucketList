@@ -1,0 +1,24 @@
+import Dexie, { type EntityTable } from 'dexie';
+import type { Goal, PoolEntry, Settings, Subgoal } from './types';
+
+// On-device storage (IndexedDB). Milestone 2 adds Supabase sync on top of these tables.
+export const db = new Dexie('bucketlist') as Dexie & {
+  goals: EntityTable<Goal, 'id'>;
+  subgoals: EntityTable<Subgoal, 'id'>;
+  entries: EntityTable<PoolEntry, 'id'>;
+  settings: EntityTable<Settings, 'id'>;
+};
+
+db.version(1).stores({
+  goals: 'id, updatedAt',
+  subgoals: 'id, goalId, updatedAt',
+  entries: 'id, date, updatedAt',
+  settings: 'id',
+});
+
+export const now = () => new Date().toISOString();
+export const today = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+export const uuid = () => crypto.randomUUID();
